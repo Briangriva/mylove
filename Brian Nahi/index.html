@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Para el Amor de mi vida</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg: #fff7f9;
+      --card: #fff0f3;
+      --primary: #ff6b87;
+      --accent: #ffb3c6;
+      --muted: #4b2b2f;
+    }
+
+    html,body{height:100%;}
+    body{
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+      background: radial-gradient(1200px 600px at 10% 10%, rgba(255,107,135,0.06), transparent 8%),
+                  radial-gradient(900px 400px at 90% 90%, rgba(255,179,198,0.04), transparent 10%),
+                  var(--bg);
+      color:var(--muted);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    .romance-title{font-family: 'Great Vibes', cursive;}
+
+    .heart-bg{position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:-1}
+    .heart-bg span{position:absolute; width:24px; height:24px; background:var(--accent); transform:rotate(-45deg); left:50%; top:50%; opacity:0.12; border-radius:4px; animation:floatUp linear infinite;}
+    @keyframes floatUp{0%{transform:translateY(100vh) scale(.6) rotate(-45deg); opacity:0} 20%{opacity:.18} 100%{transform:translateY(-20vh) scale(1.1) rotate(-45deg); opacity:0}}
+
+    .loader-wrap{position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:linear-gradient(180deg, rgba(255,255,255,0.92), rgba(255,246,249,0.94)); z-index:50}
+    .fade-out{animation:fadeOut 600ms ease forwards}
+    @keyframes fadeOut{to{opacity:0; visibility:hidden; transform:translateY(-6px)}}
+
+    .heart-svg{width:160px;height:160px}
+    .fill-rect{transform-origin:50% 100%; animation:fillUp 3s linear forwards}
+    @keyframes fillUp{from{transform:scaleY(0)} to{transform:scaleY(1)}}
+
+    .glass{background:linear-gradient(180deg, rgba(255,255,255,0.85), rgba(255,255,255,0.6)); backdrop-filter: blur(6px); box-shadow: 0 8px 30px rgba(59,27,35,0.07); border-radius:18px}
+
+    .enter-up{opacity:0; transform:translateY(10px); animation:enterUp .7s ease forwards}
+    @keyframes enterUp{to{opacity:1; transform:translateY(0)}}
+
+    .tilt{transition:transform .2s ease; will-change:transform}
+
+    .fancy-underline{background:linear-gradient(90deg,var(--accent),transparent); background-size:100% 4px; background-repeat:no-repeat; background-position:0 95%}
+
+    @media(min-width:768px){
+      .hero-grid{grid-template-columns: 1fr 420px}
+    }
+
+    .letter-article{line-height:1.9; font-size:1.05rem; color:rgba(75,43,47,0.95)}
+
+    .shake{animation:shake .36s linear}
+    @keyframes shake{20%{transform:translateX(-6px)} 60%{transform:translateX(6px)} 100%{transform:translateX(0)}}
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <div class="heart-bg" aria-hidden="true">
+  </div>
+
+  <div id="loginOverlay" class="fixed inset-0 z-40 flex items-center justify-center bg-gradient-to-br from-white/90 to-pink-50">
+    <div class="w-full max-w-md p-6 glass">
+      <h2 class="text-3xl romance-title text-rose-600 text-center">Hola amor de mi vida</h2>
+      <p class="mt-2 text-sm text-center text-rose-500">Ya sabes las credenciales</p>
+
+      <form id="loginForm" class="mt-6 space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-rose-600">Usuario</label>
+          <input id="userInput" autocomplete="username" required class="w-full mt-1 px-3 py-2 rounded-md border border-pink-200 focus:outline-none focus:ring-2 focus:ring-rose-200" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-rose-600">Contraseña</label>
+          <input id="passInput" type="password" autocomplete="current-password" required class="w-full mt-1 px-3 py-2 rounded-md border border-pink-200 focus:outline-none focus:ring-2 focus:ring-rose-200" />
+        </div>
+        <div class="flex justify-center items-center">
+          <button id="loginBtn" type="submit" class="px-4 py-2 rounded-md bg-gradient-to-r from-rose-500 to-pink-400 text-white font-medium shadow">Entrar</button>
+          <small id="loginMsg" class="text-sm text-rose-500"></small>
+        </div>
+      </form>
+      <p class="mt-4 text-xs text-center text-rose-300">Tu novio nerd te preparó una sorpresita</p>
+    </div>
+  </div>
+
+  <div id="loader" aria-hidden="true" class="loader-wrap hidden">
+    <div class="text-center">
+      <div class="mx-auto mb-4">
+        <svg class="heart-svg" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <clipPath id="heartClip">
+              <path d="M12 21s-7-4.35-9-7.2C-0.8 8.5 4 3 8.8 5.2 10.7 6.2 12 8 12 8s1.3-1.8 3.2-2.8C20 3 24.8 8.5 21 13.8 19 16.65 12 21 12 21z" />
+            </clipPath>
+          </defs>
+
+          <path d="M12 21s-7-4.35-9-7.2C-0.8 8.5 4 3 8.8 5.2 10.7 6.2 12 8 12 8s1.3-1.8 3.2-2.8C20 3 24.8 8.5 21 13.8 19 16.65 12 21 12 21z" stroke="var(--primary)" stroke-width="1" fill="transparent" transform="scale(.9) translate(1.6,0)" />
+
+          <g clip-path="url(#heartClip)" transform="scale(.9) translate(1.6,0)">
+            <rect x="0" y="0" width="24" height="24" fill="var(--primary)" class="fill-rect" style="transform:scaleY(0);" />
+          </g>
+        </svg>
+      </div>
+      <div class="text-2xl font-semibold text-rose-600" id="percentTxt">0%</div>
+      <p class="text-sm text-rose-400 mt-2"></p>
+    </div>
+  </div>
+
+  <main id="app" class="invisible opacity-0 transition-opacity duration-500">
+    <header class="max-w-5xl mx-auto px-6 py-6 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-full flex items-center justify-center bg-gradient-to-br from-rose-400 to-pink-300 shadow">❤️</div>
+        <div>
+          <h1 class="romance-title text-2xl">Nahiara Masenga</h1>
+        </div>
+      </div>
+    </header>
+
+    <section class="max-w-5xl mx-auto px-6 py-8">
+      <div class="hero-grid grid gap-6">
+        <div class="glass p-8 enter-up">
+          <h2 class="text-3xl Playfair Display text-rose-600">FELIZ DE TENERTE 😍😍😍</h2>
+          <p class="mt-3 text-sm text-rose-500">Mientras controlo que no me espíes escribo este pequeño detalle por nuestro primer mes juntos</p>
+
+          <div class="mt-6 space-y-3">
+            <p class="text-sm">No me alcanza la memoria de la web para describir todo lo que siento por vos, trataré de ser breve con estos sentimientos que flotan de mi corazón</p>
+            <div class="mt-4">
+              <a class="inline-block px-4 py-2 rounded-md border border-rose-200 text-rose-600" href="#letter">¿Queres ver lo que te preparé?</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass p-4 flex items-center justify-center tilt enter-up" id="heroImgWrap">
+          <img id="heroImg" src="Foto1.jpeg" alt="Foto romántica" class="rounded-lg max-w-full object-cover shadow-lg" style="width:100%; height:320px; object-fit:cover;"/>
+        </div>
+      </div>
+    </section>
+
+    <section class="max-w-4xl mx-auto px-6 pb-20">
+      <article id="letter" class="glass p-10 letter-article prose prose-lg bg-white/80">
+        <h3 class="Poppins ExtraBold text-3xl"><strong>¿Cómo comenzó?<br><br></strong></h3>
+        <p>Nos conocimos hace muchos años allá por el 2012, vos tan tiquitita, yo tan adolescente... Pateabas la puerta del cuarto de mi
+          amigo ALIAS Miguel ALIAS tu hermano mientras jugábamos a los jueguitos. Ahí aparecía la rubia enérgica y simpática que tanto 
+          te caracteriza dejando en claro que dormir a la mañana no era una opción 😴 esa fue tu primera aparición en mi vida.<br><br>
+          Pasaron muchos años hasta coincidir en un inesperado encuentro, Enero 2025. Aquella rubia tiquitita ya era una hermosa mujer adulta
+          con los mismos rasgos que te identifican, sentí como si nada hubiera cambiado, compartimos una pequeña charla hasta que tuve que irme,
+          sin embargo, seguíamos hablando por las redes.
+          Pasó otro tiempito, más breve, llegamos a Septiembre, el 2 de Septiembre. Si, tu cumpleaños, veo que subís 20 fotos juntas con un choclo
+          de texto, ni llegué a ver el resto de las fotos que puse "ver más" para leer qué estaba sucediendo. Era una versión tuya que no conocía
+          y me chocó, al punto de decir "¿Porqué estará así?" la niña simpática estaba triste, dejando su lado más vulnerable en cada palabra,
+          no pude ignorarlo, sin pensarlo estaba escribiéndote por whatsapp. No tuve que pensar mucho, en resumen fue "Fuerza Nahi, vos podes, 
+          yo sé que vos podes" sentí que debía hacerlo porque fueron algunas palabras de aliento que recibí en mi pasado, que realmente me ayudaron,
+          nadie elige estar en esas situaciones y si lo están no hay nada más lindo que recibir un apoyo aunque sea moral, lo más mínimo puede sumar.<br><br>
+          Me respondiste, te respondí, me volviste a responder, te volví a responder y sin darnos cuenta ya charlábamos más de lo que esperábamos.
+          <br><br>
+          Todos los días, si yo no te hablaba, vos me hablabas y viceversa, fuimos forjando una confianza hermosa, desde un "Hola como estás" a un
+          "¿Y hoy cómo te sentís?" qué lindo cuando sabes que realmente le importás a esa persona y no son solo frases vacías, sabía que podía contar
+          con vos y no lo dudé, quise avanzar, quise volver a verte pero ¿Cómo? si actualmente vivimos en una sociedad sucia, fría, escasa de bondad,
+          ¿Cómo yo podía lograr ganarme un lugar en tu vida? Uno tiene 30, ella tiene 23, ¿Qué mierda pensarán de mi? Bueno emm siendo sinceros,
+          poco me importó. Escondí mi miedo al rechazo en donde nadie pueda captarlo y con una tímida invitación te ofrecí mi presencia, lástima que
+          después me arrepentí, me comí los mocos por lo que ya conté, sabía que se podía mal interpretar innecesariamente
+          aunque obtuve una linda respuesta de tu parte, jamás hubo incomodidad entonces esperé al round 2, donde por fín llegaría ese tan hermoso Domingo.
+          <br><br>
+          ¿Te acordás? 7 de la mañana, seguíamos charlando, yo haciendo uber esperando cada semáforo en rojo para poder contestarte, para poder coincidir, para saber si realmente 
+          podíamos mantener esas interesantes charlas en persona. La hora de la verdad, paso a buscarte por tu casa, saliste (radiante como siempre), acomodé mi asiento de acompañante,
+          busqué tu comodidad, quería brindartela, que supieras que no estabas con un cualquiera, tenía que borrar lo que la sociedad inmunda deja en el resto,
+          hombres, mujeres, conociéndose, ya lo sabemos. Optamos por confiar entre nos, te subiste al auto, no hizo falta presentación y siempre hubo educación,
+          lo que no hubo es un plan fijo porque pues Brian siendo Brian se puso a buscar un plan por Google Maps a las 8AM!!! Nada mejor que una plaza triangular 👌,
+          La misma nos recibió con un hermoso día, un solcito primaveral, unos mates de tu parte que tenían mala fama giraban de mano en mano, recuerdo haberme
+          quedado con ganas de más. El fisu agarrado del mástil de la plaza para no caerse, la señora barriendo antes de darle de morfar a las palomas que estaban a la espera,
+          charlas interminables por nuestra parte como siempre, 3 horas estuvimos quietos meta verdes meta charla Y LOS TEMAS NUNCA SE TERMINABAN, QUE HERMOSO TODO.<br>
+          Si, lo admito, no podía dejar de mirarte, pude confirmar ahí mismo que me gustabas sin embargo no pensaba acceder a nada que vos no quisieras, me criaron con valores y 
+          se lo agradezco a mi madre, fue la fuente de poder que pudo impulsarme a llegar tan lejos.<br><br>
+          Ya cuadrados de tanto estar sentados decidimos movilizarnos. ¿Qué mejor idea que pegarle 20 vueltas a la plaza triangular? y una charla que no cesaba,
+          ver al fisu caerse, ver los dibujos en los árboles, esquivar corredores, enterarnos del nombre de la plaza, todo me parecía divertido y eso me impactaba,
+          ¿Cómo un tipo de 30 que sólo se divierte con los jueguitos puede estar pasándola tan bien? La respuesta era sencilla, <strong>eras vos</strong>. Vos eras el motivo del porqué 
+          yo seguía amanecido lejos de casa, porqué no me fui a viciar o a descansar, porqué quería congelar el tiempo en ese momento.<br><br>
+          Ahí fue cuando mi mente brilló y lanzó la pregunta del día. "¿Querés venir a casa a verme dormir la siesta?" pues claro, la sinceridad primero, 
+          no quería dejar de verte aún siendo consiente que tenía 30km de vuelta y seguía amanecido, mi lado responsable decía "Tenes que irte a dormir" y mi lado optimista decía
+          "Capaz acepta y podes seguir viéndola". Con viento a mi favor, aceptaste. Mi vieja desesperada porque yo no contestaba los mensajes... ¿Cómo le explicaba que su hijo amargado
+          sin vida social la estaba pasando piola en una plaza, se olvidó el celu en el auto y le pegó 20 vueltas a la plaza? En resumen: "Ma estoy bien, voy para allá".<br><br>
+          Y allá fuimos, tomando los mates mala fama (Los mejores que tomé), divirtiéndonos con carteles al pasar, marcándote donde coño estábamos, cómo era el camino, mostrándote los atajos,
+          pim pum pam llegamos. Metimos el auto, nos bajamos y antes de irnos a dormir fuimos a saludar a "la mamá de Brian" ALIAS tu suegra. Mi vieja no entendía nada, me puteaba nomás, si má todo bien
+          nosotros nos vamos a dormir la siesta, bai.<br><br>
+          Una vez en mi <u>PIEZA</u> no tardamos mucho en acomodarnos, vos por tu lado, yo por el mío pero en la misma cama. La charla continuó y te empezaste a rascar la cabeza tipo haciéndote un automimo,
+          aclarándome que te gustaba que te rasquen la cabeza... PAAA allá voló mi brazo directo hacia tu cabecita, sin desaprovechar ni medio segundo esa oportunidad, esa brecha que marcó un antes y un después,
+          no somos boludos, la vimos venir, esperé al momento indicado, que fueron 10 minutos? Y te dí un piquito todo tímido con miedo a incomodarte. Tu respuesta? Me diste un piquito y nos reímos, el resto es historia.
+          <img src="Foto Como Comenzo.jpeg" alt="Nosotros"
+          class="w-full max-w-2xl mx-auto my-6 rounded-3xl shadow-lg border border-rose-100 object-cover transition hover:scale-[1.02]" />
+        </p>
+      </article>
+    </section>
+
+        <section class="max-w-4xl mx-auto px-6 pb-20">
+      <article id="letter" class="glass p-10 letter-article prose prose-lg bg-white/80">
+        <h3 class="Poppins ExtraBold text-3xl"><strong>¿Contrato?<br><br></strong></h3>
+        <p>Ese mismo Domingo que viniste a verme dormir la siesta fue mejor de lo que esperaba, logré que duermas la siesta conmigo.
+          Unas horitas, lo justo y necesario para juntar las energías y llevarte a tu casita como estaba acordado, las charlas seguían sin cesar.<br><br>
+          Un ¿Te lo resumo así nomas? Nos volvimos a ver una, y otra, y otra, y otra vez. Recuerdo haberte dicho "No nos apuremos, vamos tranqui"
+          para que ambos sepamos qué es lo que realmente pasaba si en 2 semanas nos vimos 10 veces. Fueron las necesarias para que hablemos del
+          famoso contrato. "¿Qué contrato?" "¿Hay que firmar?" Si, lo tenes que firmar, volvíamos hacia tu casa (otra vez) un poquito tarde, mi
+          memoria de pez me indica que era un <strong>Jueves 16 de Octubre a las 4:30AM</strong>, estando a 6 cuadras de tu casa sin escrúpulos
+          te dije: "¿Querés ser mi novia?" claramente lo tenía re decidido el tipo que no se quería apurar, no medí la consecuencia de apurarte,
+          realmente no lo medí, fue la intención de Esto es lo que quiero y por esto me la juego. Te dejé como gps sin señal... "recalculando"
+          y no hace falta que me aclares nada, sé que los fantasmas del pasado nos persiguen y qué miedo da el pensar en volver a ser heridos.<br><br>
+          No mi amor, este amor es distinto, el amor que te ofrezco es el más puro que existe, amarte es mi tarea más linda, la más llevadera,
+          te bastó con muy poco tiempo para convencerme de que no todo está podrido, que aún existen cosas lindas por las cuales luchar, pensaba 
+          que se habían extinguido pero no solo me demostraste que no, me demostraste que hay oportunidades únicas. "¿De dónde saliste?"
+          "¿Qué clase de ángel sos? "¿Cómo podes mover mi mundo con semejante magnitud?" "¿Cómo tus brazos me pueden sanar?" Y me voy a seguir
+          haciendo las mismas preguntas pero esta vez del lado de adentro, pongo una puerta pentágono y cierro con llave. <br><br>
+          Te bajaste del auto sin responder, cerraste la puerta, te veo por el retrovisor que retomas, abrís la puerta y me decís "Si"... Ahí mi corazón iba a mil por hora,
+          me dejaste en suspenso y qué bien la hiciste, te felicito por vencer tus temores y creer en mí, no pienso desaprovechar semejante oportunidad,
+          quiero verte crecer y ser quien te dé el empujoncito cada vez que te haga falta, vencer tus temores, darte de comer, mandarte a estudiar, 
+          motivarte a entrenar, llevarte de paseo, ponerte una campera, darte un abrazo, un beso, una acaricia, algo más, saber que te gusta, qué no,
+          pensarte, mensajearte, llamarte, amarte. Mi corazón cuerpo y alma te eligen.
+         <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 my-8">
+  <img src="Foto Fecha Pizarron.jpeg"
+       class="rounded-3xl shadow-md border border-rose-100 object-cover h-72 hover:scale-[1.02] transition" />
+
+  <img src="Foto Beso.jpeg"
+       class="rounded-3xl shadow-md border border-rose-100 object-cover h-72 hover:scale-[1.02] transition" />
+</div>
+
+      </article>
+    </section>
+
+        <section class="max-w-4xl mx-auto px-6 pb-20">
+      <article id="letter" class="glass p-10 letter-article prose prose-lg bg-white/80">
+        <h3 class="Poppins ExtraBold text-3xl">PRIMER MES<br><br></h3>
+        <p>Llevamos 30 días desde que firmamos el contrato, pasamos por experiencias muy bonitas, decidimos dar el siguiente salto, spoileamos
+          a todos con nuestras publicaciones en las redes pero aún no nos habían visto juntos. ¿Su reacción? La esperada. "Felicitaciones chicos".<br><br>
+          Comiste con mi mamá y con mi papá, yo comí con tu mamá y tu papá, abrimos el abanico, conocimos al resto, nos falta aún por conocer y 
+          sin embargo es como si nos conocieramos de toda la vida, que confianza que placer, presentarte sabiendo que no caes mal en ningún lado,
+          que me reciban con el amor de mi propia familia, son cositas que a mi me dejan encantado, con una tranquilidad fuera de lo normal.<br><br>
+          Confío en vos, confío en nosotros, confío en que podemos con todo, esto es solo el comienzo y se van a tener que guardar para todo lo
+          que viene, pensamos hacer un ruido muy grande y se van a enterar porque el día que despeguemos PUM estamos viviendo la vida de nuestros
+          sueños.<br><br> Qué loco que suena, no? Pensar que pasé de rendirme a darlo todo, considero que sos la única persona en la faz de la tierra que
+          puede activarme de esta forma, buscando el progreso a base de esfuerzo, dejando en claro el ejemplo de que el que quiere puede, me niego
+          a ser una carga en tu vida, quiero ser el caballo que te lleve a cruzar montañas, el escudo que te cubra de todo mal, la espada que corte
+          tu oscuridad. <br><br>Ese caballero que te dé la mano para levantarte del piso, cebarte mates flasheando paraíso. ¿La hora? ni me fijo. ¿Las fechas?
+          bastante prolijo. ¿Qué no quiero hijos? ¿Quién te dijo? Si es con vos el camino sigo, sino ni lo miro, todo esto lo improviso, digo... 
+          Te tomé de ejemplo y puse mi corazón en cada palabra, como si me sobrara labia. Seguro abandone mi rabia así mi futuro cambia.
+          Bueno el tema de rap te lo dedico otro mes, aún me falta darte las gracias.<br><br>
+
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-6 my-8">
+  <img src="Foto Pq1.jpeg"
+       class="rounded-3xl shadow-md border border-rose-100 object-cover h-64 hover:scale-[1.02] transition" />
+
+  <img src="Foto Pq2.jpeg"
+       class="rounded-3xl shadow-md border border-rose-100 object-cover h-64 hover:scale-[1.02] transition" />
+
+  <img src="Foto Pq3.jpeg"
+       class="rounded-3xl shadow-md border border-rose-100 object-cover h-64 hover:scale-[1.02] transition" />
+</div>
+
+
+          Gracias.
+          Gracias.
+          ¿Gracias? Si, gracias.<br><br>
+
+          <strong>Gracias por facilitarme la tarea de elegirte como mi compañera de vida<br>
+          Gracias por infiltrate entre mis emociones y desglosar cada una para sanar las necesarias<br>
+          Gracias por elegirme entre tantas personas en el mundo<br>
+          Gracias por no permitirme rendirme bajo ninguna circunstancia<br>
+          Gracias por cebarme los mejores mates mala fama que pude tomar<br>
+          Gracias por cada llamadita que me haces cuando me extrañas<br>
+          Gracias por malcriarme con cada capricho que te pido<br>
+          Gracias por sanarme con esos abrazos mágicos que me das<br>
+          Gracias por escucharme cada bajonazo que tuve<br>
+          Gracias por entenderme cuando no me sé explicar<br>
+          Gracias por brindarme otros motivos para existir<br>
+          Gracias por mostrarme la hermosa familia que tenes<br>
+          Gracias por decirme las cosas que hago bien y mal<br>
+          Gracias por comer lo que cocino y decirme que está rico<br>
+          Gracias por nunca dejarme de lado<br>
+          Gracias por cada uno de estos motivos, los que faltan y los que vendrán</strong><br><br>
+
+          Te seguiría escribiendo pero te estás por despertar y no quiero cagar la sorpresita ahora<br>
+          <strong>Sos el amor de mi vida, te elijo ayer, hoy , mañana y siempre</strong>.
+          
+          <img src="Foto cumple.jpeg" alt="Nosotros"
+     class="w-full max-w-2xl mx-auto my-6 rounded-3xl shadow-lg border border-rose-100 object-cover transition hover:scale-[1.02]" />
+
+
+        </p>
+      </article>
+    </section>
+
+    <footer class="mt-8 border-t border-rose-100 py-6">
+      <div class="max-w-5xl mx-auto px-22 text-center text-sm text-rose-500">16/10/2025 iniciamos nuestra hermosa historia de amor</div>
+    </footer>
+  </main>
+
+  <script>
+    const __USER = 'ByN';
+    const __PASS = 'enamora2';
+
+    const heartBg = document.querySelector('.heart-bg');
+    for (let i = 0; i < 10; i++){
+      const s = document.createElement('span');
+      const size = 12 + Math.random()*36;
+      s.style.width = s.style.height = size + 'px';
+      s.style.left = (Math.random()*100) + '%';
+      s.style.top = (80 + Math.random()*30) + '%';
+      s.style.opacity = (0.05 + Math.random()*0.14).toString();
+      s.style.animationDuration = (8 + Math.random()*10) + 's';
+      s.style.animationDelay = (-Math.random()*10) + 's';
+      s.style.background = 'linear-gradient(180deg, var(--accent), var(--primary))';
+      s.style.transform = 'rotate(-45deg)';
+      heartBg.appendChild(s);
+    }
+
+    const loginForm = document.getElementById('loginForm');
+    const loginOverlay = document.getElementById('loginOverlay');
+    const loginMsg = document.getElementById('loginMsg');
+
+    loginForm.addEventListener('submit', (e) =>{
+      e.preventDefault();
+      const user = document.getElementById('userInput').value.trim();
+      const pass = document.getElementById('passInput').value;
+
+      if (user === __USER && pass === __PASS){
+        loginOverlay.classList.add('fade-out');
+        setTimeout(()=> loginOverlay.style.display = 'none', 600);
+        startLoader();
+      } else {
+        loginMsg.textContent = 'usuario o contraseña incorrectos';
+        loginForm.classList.add('shake');
+        setTimeout(()=>{ loginForm.classList.remove('shake'); loginMsg.textContent=''; }, 900);
+      }
+    });
+
+    const loader = document.getElementById('loader');
+    const percentTxt = document.getElementById('percentTxt');
+    function startLoader(){
+      loader.classList.remove('hidden');
+      let start = Date.now();
+      const duration = 3000;
+      const id = setInterval(()=>{
+        const elapsed = Date.now() - start;
+        const pct = Math.min(100, Math.round((elapsed/duration)*100));
+        percentTxt.textContent = pct + '%';
+        if (elapsed >= duration){
+          clearInterval(id);
+          loader.classList.add('fade-out');
+          setTimeout(()=>{
+            loader.style.display = 'none';
+            revealApp();
+          }, 600);
+        }
+      }, 40);
+    }
+
+    function revealApp(){
+      const app = document.getElementById('app');
+      app.classList.remove('invisible');
+      app.style.opacity = 1;
+      document.getElementById('letter').classList.add('enter-up');
+    }
+
+    const heroWrap = document.getElementById('heroImgWrap');
+    const heroImg = document.getElementById('heroImg');
+    heroWrap.addEventListener('mousemove', (e)=>{
+      const rect = heroWrap.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      heroImg.style.transform = `translateZ(0) rotateX(${ -y * 6 }deg) rotateY(${ x * 6 }deg) scale(1.02)`;
+    });
+    heroWrap.addEventListener('mouseleave', ()=>{ heroImg.style.transform = 'none'; });
+
+    document.getElementById('passInput').addEventListener('keydown', (e)=>{ if (e.key === 'Enter') loginForm.requestSubmit(); });
+
+  </script>
+</body>
+</html>
